@@ -1,0 +1,106 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+
+<head>
+    <meta charset="UTF-8">
+    <title>Torre de Hanói Automática</title>
+    <style>
+        body {
+            font-family: Arial, sans-serif;
+            text-align: center;
+            margin-top: 40px;
+        }
+
+        .torres {
+            display: flex;
+            justify-content: center;
+            gap: 50px;
+            margin-top: 50px;
+        }
+
+        .torre {
+            width: 120px;
+            height: 200px;
+            border: 2px solid #333;
+            display: flex;
+            flex-direction: column-reverse;
+            align-items: center;
+            position: relative;
+        }
+
+        .disco {
+            height: 20px;
+            background: #4CAF50;
+            border-radius: 5px;
+            margin-bottom: 2px;
+            transition: all 0.5s ease;
+        }
+    </style>
+</head>
+
+<body>
+
+    <h1>Torre de Hanói Automática</h1>
+    <label for="numDiscos">Número de discos:</label>
+    <input type="number" id="numDiscos" value="3" min="1" max="8">
+    <button onclick="iniciar()">Iniciar</button>
+
+    <div class="torres">
+        <div id="torre1" class="torre"></div>
+        <div id="torre2" class="torre"></div>
+        <div id="torre3" class="torre"></div>
+    </div>
+
+    <script>
+        let movimentos = [];
+        let torres = [[], [], []];
+        let delay = 500; // ms
+
+        function hanoi(n, origem, destino, auxiliar) {
+            if (n === 1) {
+                movimentos.push([origem, destino]);
+            } else {
+                hanoi(n - 1, origem, auxiliar, destino);
+                movimentos.push([origem, destino]);
+                hanoi(n - 1, auxiliar, destino, origem);
+            }
+        }
+
+        function desenhar() {
+            for (let i = 0; i < 3; i++) {
+                let torre = document.getElementById("torre" + (i + 1));
+                torre.innerHTML = '';
+                torres[i].forEach(largura => {
+                    let disco = document.createElement('div');
+                    disco.className = 'disco';
+                    disco.style.width = (20 + largura * 20) + 'px';
+                    torre.appendChild(disco);
+                });
+            }
+        }
+
+        async function executarMovimentos() {
+            for (let [origem, destino] of movimentos) {
+                let disco = torres[origem].pop();
+                torres[destino].push(disco);
+                desenhar();
+                await new Promise(r => setTimeout(r, delay));
+            }
+        }
+
+        function iniciar() {
+            let num = parseInt(document.getElementById("numDiscos").value);
+            torres = [[], [], []];
+            for (let i = num; i >= 1; i--) {
+                torres[0].push(i);
+            }
+            desenhar();
+            movimentos = [];
+            hanoi(num, 0, 2, 1);
+            executarMovimentos();
+        }
+    </script>
+
+</body>
+
+</html>
